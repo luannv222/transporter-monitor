@@ -19,18 +19,15 @@ export async function getPaymentNotifications(
 	page: number,
 	limit: number
 ): Promise<PaymentNotificationsResult> {
-	// Đảm bảo kết nối DB
 	await connectDB();
 
 	const safePage = Math.max(1, page);
-	const safeLimit = Math.max(1, Math.min(100, limit)); // Giới hạn tối đa 100 items/trang
+	const safeLimit = Math.max(1, Math.min(100, limit));
 	const skip = (safePage - 1) * safeLimit;
 
-	// Đếm tổng số documents
 	const total = await PaymentNotification.countDocuments({});
 	const totalPages = Math.ceil(total / safeLimit);
 
-	// Lấy notifications với phân trang
 	const notifications = await PaymentNotification.find({})
 		.sort({ createdAt: -1 })
 		.skip(skip)
@@ -49,5 +46,3 @@ export async function getPaymentNotifications(
 		}
 	};
 }
-
-

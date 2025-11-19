@@ -1,17 +1,16 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IEndpointCall extends Document {
-	endpoint?: string;
+	messageId?: string;
+	clientName?: string;
+	endpointUrl?: string;
 	method?: string;
-	statusCode?: number;
-	responseTime?: number;
-	requestBody?: unknown;
+	status?: string;
 	responseBody?: unknown;
-	headers?: Record<string, unknown>;
-	ipAddress?: string;
-	userAgent?: string;
-	userId?: string;
-	error?: string;
+	error?: unknown;
+	duration?: number;
+	retryCount?: number;
+	rawData?: unknown;
 	createdAt?: Date;
 	updatedAt?: Date;
 	[key: string]: unknown;
@@ -19,26 +18,24 @@ export interface IEndpointCall extends Document {
 
 const EndpointCallSchema = new Schema<IEndpointCall>(
 	{
-		endpoint: { type: String },
+		messageId: { type: String },
+		clientName: { type: String },
+		endpointUrl: { type: String },
 		method: { type: String },
-		statusCode: { type: Number },
-		responseTime: { type: Number },
-		requestBody: { type: Schema.Types.Mixed },
+		status: { type: String },
 		responseBody: { type: Schema.Types.Mixed },
-		headers: { type: Schema.Types.Mixed },
-		ipAddress: { type: String },
-		userAgent: { type: String },
-		userId: { type: String },
-		error: { type: String }
+		error: { type: Schema.Types.Mixed },
+		duration: { type: Number },
+		retryCount: { type: Number },
+		rawData: { type: Schema.Types.Mixed }
 	},
 	{
 		timestamps: true,
 		collection: 'endpointcalls',
-		strict: false // Cho phép các trường không được định nghĩa trong schema
+		strict: false
 	}
 );
 
-// Tạo model nếu chưa tồn tại, nếu đã tồn tại thì sử dụng lại
 const EndpointCall =
 	mongoose.models.EndpointCall || mongoose.model<IEndpointCall>('EndpointCall', EndpointCallSchema);
 
